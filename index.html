@@ -49,6 +49,7 @@ header a:hover { text-decoration: underline; }
 .app-layout {
   display: grid;
   grid-template-columns: 1fr 290px;
+  grid-template-rows: 1fr;
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -60,6 +61,7 @@ header a:hover { text-decoration: underline; }
   flex-direction: column;
   border-right: 1px solid #e2e8f0;
   overflow: hidden;
+  min-height: 0;
 }
 
 .clock-bar {
@@ -592,7 +594,9 @@ function render() {
 
   requestAnimationFrame(() => {
     const scroll = document.querySelector('.diagram-scroll');
-    scroll.scrollTop = scroll.scrollHeight;
+    if (events.length === 0) { scroll.scrollTop = 0; return; }
+    const latestY = TOP_PAD + (events.length - 1) * EVT_SPACING;
+    scroll.scrollTop = latestY - scroll.clientHeight / 2;
   });
 }
 
