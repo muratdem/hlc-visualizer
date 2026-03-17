@@ -476,10 +476,10 @@ function render() {
 
   let out = `<defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <polygon points="0 0, 8 3, 0 6" fill="#3182ce" opacity="0.75"/>
+      <polygon points="0 0, 8 3, 0 6" fill="#222" opacity="0.85"/>
     </marker>
     <marker id="arr-dash" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <polygon points="0 0, 8 3, 0 6" fill="#3182ce" opacity="0.3"/>
+      <polygon points="0 0, 8 3, 0 6" fill="#222" opacity="0.4"/>
     </marker>
   </defs>`;
 
@@ -504,12 +504,12 @@ function render() {
     if (msg.recvEid && evtMap[msg.recvEid] !== undefined) {
       const ry = evtY(msg.recvEid);
       out += `<line x1="${sx}" y1="${sy}" x2="${rx}" y2="${ry}"
-        stroke="#3182ce" stroke-width="1.5" stroke-opacity="0.6"
+        stroke="#222" stroke-width="1.5" stroke-opacity="0.75"
         marker-end="url(#arr)"/>`;
     } else {
       const ry = sy + Math.abs(rx - sx) * 0.45 + 25;
       out += `<line x1="${sx}" y1="${sy}" x2="${rx}" y2="${ry}"
-        stroke="#3182ce" stroke-width="1.5" stroke-opacity="0.3"
+        stroke="#222" stroke-width="1.5" stroke-opacity="0.35"
         stroke-dasharray="6,4" marker-end="url(#arr-dash)"/>`;
     }
   });
