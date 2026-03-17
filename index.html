@@ -137,8 +137,6 @@ header a:hover { text-decoration: underline; }
   margin-bottom: 0.35rem;
 }
 
-.btn-grid { display: grid; gap: 0.35rem; }
-
 button {
   padding: 0.4rem 0.55rem;
   border: none;
@@ -153,12 +151,28 @@ button {
 button:hover  { filter: brightness(0.93); transform: translateY(-1px); }
 button:active { filter: brightness(0.85); transform: translateY(0); }
 
-.btn-A   { background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; }
-.btn-B   { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
-.btn-C   { background: #fffaf0; color: #c05621; border: 1px solid #fbd38d; }
-.btn-msg { background: #edf2f7; color: #4a5568; border: 1px solid #e2e8f0; }
-.btn-msg:hover { color: #2d3748; }
-.btn-reset { background: #edf2f7; color: #718096; border: 1px solid #e2e8f0; width: 100%; }
+.btn-reset    { background: #edf2f7; color: #718096; border: 1px solid #e2e8f0; }
+.btn-snapshot { background: #f5f0ff; color: #6b46c1; border: 1px solid #d6bcfa; }
+.btn-snapshot:disabled { opacity: 0.38; cursor: not-allowed; filter: none; transform: none; }
+
+.instructions {
+  font-size: 0.72rem;
+  color: #718096;
+  line-height: 1.7;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.instructions kbd {
+  background: #edf2f7;
+  border: 1px solid #cbd5e0;
+  border-radius: 3px;
+  padding: 0 4px;
+  font-size: 0.68rem;
+  font-family: inherit;
+  color: #4a5568;
+}
 
 /* Algorithm box */
 .algo-box {
@@ -190,6 +204,8 @@ button:active { filter: brightness(0.85); transform: translateY(0); }
 }
 .legend-row svg { flex-shrink: 0; }
 
+/* How-to instructions */
+
 /* Scrollbar */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: #f7fafc; }
@@ -220,7 +236,7 @@ button:active { filter: brightness(0.85); transform: translateY(0); }
       <div class="clock-card">
         <span class="node-name" style="color:#2b6cb0">Alice</span>
         <span class="pt-val" id="pt-A" style="color:#2b6cb0">0</span>
-        <span class="rate">0.7× (slow)</span>
+        <span class="rate">0.9× (slow)</span>
       </div>
       <div class="clock-card">
         <span class="node-name" style="color:#276749">Bob</span>
@@ -230,10 +246,11 @@ button:active { filter: brightness(0.85); transform: translateY(0); }
       <div class="clock-card">
         <span class="node-name" style="color:#c05621">Carol</span>
         <span class="pt-val" id="pt-C" style="color:#c05621">0</span>
-        <span class="rate">1.4× (fast)</span>
+        <span class="rate">1.1× (fast)</span>
       </div>
 
-      <span class="rate" style="margin-left:auto">1 tick ≈ 200 ms</span>
+      <button class="btn-snapshot" id="btn-snapshot" onclick="takeSnapshot()" disabled style="margin-left:auto">◎ Snapshot</button>
+      <button class="btn-reset" onclick="resetAll()">↺ Reset</button>
     </div>
 
     <div class="diagram-scroll">
@@ -245,23 +262,10 @@ button:active { filter: brightness(0.85); transform: translateY(0); }
   <div class="sidebar">
 
     <div>
-      <div class="section-title">Local Events</div>
-      <div class="btn-grid" style="grid-template-columns:1fr 1fr 1fr">
-        <button class="btn-A" onclick="localEvent('A')">Alice</button>
-        <button class="btn-B" onclick="localEvent('B')">Bob</button>
-        <button class="btn-C" onclick="localEvent('C')">Carol</button>
-      </div>
-    </div>
-
-    <div>
-      <div class="section-title">Send Messages</div>
-      <div class="btn-grid" style="grid-template-columns:1fr 1fr">
-        <button class="btn-msg" onclick="sendMsg('A','B')">Alice → Bob</button>
-        <button class="btn-msg" onclick="sendMsg('B','A')">Bob → Alice</button>
-        <button class="btn-msg" onclick="sendMsg('A','C')">Alice → Carol</button>
-        <button class="btn-msg" onclick="sendMsg('C','A')">Carol → Alice</button>
-        <button class="btn-msg" onclick="sendMsg('B','C')">Bob → Carol</button>
-        <button class="btn-msg" onclick="sendMsg('C','B')">Carol → Bob</button>
+      <div class="section-title">How to interact</div>
+      <div class="instructions">
+        <div><kbd>double-click</kbd> in a lane to create a local event</div>
+        <div><kbd>drag</kbd> from one lane and drop onto another to send a message</div>
       </div>
     </div>
 
@@ -279,6 +283,35 @@ button:active { filter: brightness(0.85); transform: translateY(0); }
         <div class="al" id="al-7">elif l′=l_m: c = c_m + 1</div>
         <div class="al" id="al-8">else:        c = 0</div>
         <div class="al" id="al-9">l = l′</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Consistent Snapshot</div>
+      <div class="instructions">
+        <div>
+          Press <kbd>◎ Snapshot</kbd> (enabled after t=10) to capture a
+          <strong>consistent cut</strong> at threshold <em>T</em> = Bob's PT − 10.
+        </div>
+        <div>
+          For each node the cut selects its <em>latest</em> event with
+          HLC&nbsp;<strong>l&nbsp;&lt;&nbsp;T</strong>. The zigzag line joins
+          those three events — one per node.
+        </div>
+        <div>
+          <strong style="color:#6b46c1">Why it's consistent:</strong>
+          if a message was sent by Alice and received by Bob, and Bob's receive
+          event is inside the cut (l<sub>recv</sub>&nbsp;&lt;&nbsp;T), then
+          Alice's send event must also be inside the cut — because HLC enforces
+          l<sub>send</sub>&nbsp;≤&nbsp;l<sub>recv</sub>.
+          A message can never "cross" the cut from future into past.
+        </div>
+        <div>
+          This is impossible to guarantee with physical clocks alone (drifting
+          clocks can reorder events). HLC's <strong>l</strong> component gives
+          a single comparable timestamp across all nodes, making the cut
+          threshold precise and causally safe.
+        </div>
       </div>
     </div>
 
@@ -305,10 +338,6 @@ button:active { filter: brightness(0.85); transform: translateY(0); }
       </div>
     </div>
 
-    <div>
-      <button class="btn-reset" onclick="resetAll()">↺ Reset</button>
-    </div>
-
   </div>
 </div>
 
@@ -319,12 +348,12 @@ button:active { filter: brightness(0.85); transform: translateY(0); }
 //  Consistent Snapshots in Globally Distributed Databases" (2014)
 // ============================================================
 
-const TICK_MS = 1000;
+const TICK_MS = 3000;
 
 const NODE_CONFIGS = [
-  { id: 'A', name: 'Alice', color: '#2b6cb0', x: 150, ptRate: 0.7 },
+  { id: 'A', name: 'Alice', color: '#2b6cb0', x: 150, ptRate: 0.9 },
   { id: 'B', name: 'Bob',   color: '#276749', x: 390, ptRate: 1.0 },
-  { id: 'C', name: 'Carol', color: '#c05621', x: 630, ptRate: 1.4 },
+  { id: 'C', name: 'Carol', color: '#c05621', x: 630, ptRate: 1.1 },
 ];
 
 const SVG_W       = 790;
@@ -332,7 +361,7 @@ const EVT_SPACING = 72;
 const TOP_PAD     = 72;
 
 // ---- State ----
-let startTime, nodes, events, messages, pendingMsgs, eid, mid;
+let startTime, nodes, events, messages, pendingMsgs, eid, mid, snapshots;
 
 function init() {
   startTime   = Date.now();
@@ -340,6 +369,7 @@ function init() {
   events      = [];
   messages    = [];
   pendingMsgs = [];
+  snapshots   = [];
   eid = 0;
   mid = 0;
 }
@@ -411,6 +441,13 @@ function recvMsg(msg) {
   if (m) m.recvEid = recvEid;
 
   highlightAlgo(rules);
+  render();
+}
+
+// ---- Snapshot ----
+function takeSnapshot() {
+  const snapshotL = getPT('B') - 10;
+  snapshots.push({ l: snapshotL });
   render();
 }
 
@@ -507,6 +544,47 @@ function render() {
     </text>`;
   }
 
+  // Snapshot cut — zigzag polyline joining the latest event per node with e.l < snap.l
+  snapshots.forEach(snap => {
+    // For each node, find the last event index where e.l < snap.l
+    const cutPoints = nodes.map(n => {
+      let lastIdx = -1;
+      events.forEach((e, i) => {
+        if (e.nodeId === n.id && e.l < snap.l) lastIdx = i;
+      });
+      return {
+        x: n.x,
+        y: lastIdx >= 0 ? TOP_PAD + lastIdx * EVT_SPACING : TOP_PAD - 28,
+        hasEvent: lastIdx >= 0
+      };
+    });
+
+    // Polyline: left margin → A → B → C → right margin
+    const leftX = 72, rightX = SVG_W - 72;
+    const pts = [
+      `${leftX},${cutPoints[0].y}`,
+      ...cutPoints.map(p => `${p.x},${p.y}`),
+      `${rightX},${cutPoints[cutPoints.length - 1].y}`
+    ].join(' ');
+
+    out += `<polyline points="${pts}" fill="none"
+      stroke="#6b46c1" stroke-width="1.8" stroke-dasharray="7,5" stroke-opacity="0.7"/>`;
+
+    // Highlight ring around each cut event
+    cutPoints.forEach(p => {
+      if (p.hasEvent) {
+        out += `<circle cx="${p.x}" cy="${p.y}" r="14" fill="none"
+          stroke="#6b46c1" stroke-width="1.5" stroke-opacity="0.45"/>`;
+      }
+    });
+
+    // Labels
+    out += `<text x="${leftX - 4}" y="${cutPoints[0].y - 5}" text-anchor="end"
+      font-family="'Courier New',monospace" font-size="9" fill="#6b46c1" opacity="0.85">l&lt;${snap.l}</text>`;
+    out += `<text x="${rightX + 4}" y="${cutPoints[cutPoints.length - 1].y - 5}" text-anchor="start"
+      font-family="'Courier New',monospace" font-size="9" fill="#6b46c1" opacity="0.85">consistent cut</text>`;
+  });
+
   svg.innerHTML = out;
 
   // Re-attach drag line if mid-drag (innerHTML wipes it)
@@ -602,18 +680,22 @@ function removeDragLine() {
   document.getElementById('drag-line')?.remove();
 }
 
-// ---- Live clock display ----
+// ---- Live clock display + snapshot button enable ----
 setInterval(() => {
   nodes.forEach(n => {
     const el = document.getElementById(`pt-${n.id}`);
     if (el) el.textContent = getPT(n.id);
   });
+  const snapBtn = document.getElementById('btn-snapshot');
+  if (snapBtn) snapBtn.disabled = getPT('B') < 10;
 }, 150);
 
 // ---- Reset ----
 function resetAll() {
   init();
   document.querySelectorAll('.al').forEach(el => el.classList.remove('active'));
+  const snapBtn = document.getElementById('btn-snapshot');
+  if (snapBtn) snapBtn.disabled = true;
   render();
 }
 
