@@ -290,8 +290,8 @@ button:active { filter: brightness(0.85); transform: translateY(0); }
       <div class="section-title">Consistent Snapshot</div>
       <div class="instructions">
         <div>
-          Press <kbd>◎ Snapshot</kbd> (enabled after t=10) to capture a
-          <strong>consistent cut</strong> at threshold <em>T</em> = Bob's PT − 10.
+          Press <kbd>◎ Snapshot</kbd> (enabled after t=3) to capture a
+          <strong>consistent cut</strong> at threshold <em>T</em> = Bob's PT − 3.
         </div>
         <div>
           For each node the cut selects its <em>latest</em> event with
@@ -446,7 +446,7 @@ function recvMsg(msg) {
 
 // ---- Snapshot ----
 function takeSnapshot() {
-  const snapshotL = getPT('B') - 10;
+  const snapshotL = getPT('B') - 3;
   snapshots.push({ l: snapshotL });
   render();
 }
@@ -687,7 +687,7 @@ setInterval(() => {
     if (el) el.textContent = getPT(n.id);
   });
   const snapBtn = document.getElementById('btn-snapshot');
-  if (snapBtn) snapBtn.disabled = getPT('B') < 10;
+  if (snapBtn) snapBtn.disabled = getPT('B') < 3;
 }, 150);
 
 // ---- Reset ----
