@@ -449,8 +449,8 @@ function recvMsg(msg) {
 
 // ---- Snapshot ----
 function takeSnapshot() {
-  const snapshotL = getPT('B') - 1;
-  snapshots.push({ l: snapshotL });
+  const T = getPT('B') - 1;   // cut threshold: include HLC (l,c) <= (T,0)
+  snapshots.push({ T });
   render();
 }
 
@@ -547,13 +547,13 @@ function render() {
     </text>`;
   }
 
-  // Snapshot cut — zigzag polyline joining the latest event per node with e.l < snap.l
+  // Snapshot cut — zigzag polyline joining the latest event per node with HLC (l,c) <= (T,0)
   snapshots.forEach(snap => {
-    // For each node, find the last event index where e.l < snap.l
+    // HLC lex order: (e.l, e.c) <= (T, 0)  ⟺  e.l < T  ||  (e.l === T && e.c === 0)
     const cutPoints = nodes.map(n => {
       let lastIdx = -1;
       events.forEach((e, i) => {
-        if (e.nodeId === n.id && e.l < snap.l) lastIdx = i;
+        if (e.nodeId === n.id && (e.l < snap.T || (e.l === snap.T && e.c === 0))) lastIdx = i;
       });
       return {
         x: n.x,
@@ -583,9 +583,9 @@ function render() {
 
     // Labels
     out += `<text x="${leftX - 4}" y="${cutPoints[0].y - 5}" text-anchor="end"
-      font-family="'Courier New',monospace" font-size="9" fill="#6b46c1" opacity="0.85">l&lt;${snap.l}</text>`;
+      font-family="'Courier New',monospace" font-size="9" fill="#6b46c1" opacity="0.85">\u2264(${snap.T},0)</text>`;
     out += `<text x="${rightX - 4}" y="${cutPoints[cutPoints.length - 1].y - 5}" text-anchor="end"
-      font-family="'Courier New',monospace" font-size="9" fill="#6b46c1" opacity="0.85">consistent cut (T=${snap.l - 1})</text>`;
+      font-family="'Courier New',monospace" font-size="9" fill="#6b46c1" opacity="0.85">consistent cut (T=${snap.T})</text>`;
   });
 
   svg.innerHTML = out;
